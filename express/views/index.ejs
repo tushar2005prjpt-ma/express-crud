@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Library CRUD</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    form { margin-bottom: 16px; }
+    .book { padding: 8px; border: 1px solid #ddd; margin-bottom: 8px; }
+    .actions { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Book Library</h1>
+
+    <form action="/books" method="post">
+      <div>
+        <label>Book Name<br /><input name="bookName" required /></label>
+      </div>
+      <div>
+        <label>Book Description<br /><textarea name="bookDescription"></textarea></label>
+      </div>
+      <div><button type="submit">Add Book</button></div>
+    </form>
+
+    <% if (books && books.length) { %>
+      <% books.forEach(function(book){ %>
+        <div class="book">
+          <div id="view-<%= book.id %>">
+            <strong><%= book.bookName %></strong>
+            <div><%= book.bookDescription || '' %></div>
+            <div class="actions">
+              <button type="button" onclick="showEdit(<%= book.id %>)">Edit</button>
+              <form action="/books/<%= book.id %>/delete" method="post" style="display:inline">
+                <button type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="edit-<%= book.id %>" style="display:none; margin-top:8px">
+            <form action="/books/<%= book.id %>" method="post">
+              <div>
+                <label>Book Name<br /><input name="bookName" value="<%= book.bookName %>" required /></label>
+              </div>
+              <div>
+                <label>Book Description<br /><textarea name="bookDescription"><%= book.bookDescription %></textarea></label>
+              </div>
+              <div>
+                <button type="submit">Save</button>
+                <button type="button" onclick="hideEdit(<%= book.id %>)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <p>No books yet.</p>
+    <% } %>
+  </div>
+  <script>
+    function showEdit(id){
+      var v = document.getElementById('view-' + id);
+      var e = document.getElementById('edit-' + id);
+      if(v) v.style.display = 'none';
+      if(e) e.style.display = 'block';
+    }
+    function hideEdit(id){
+      var v = document.getElementById('view-' + id);
+      var e = document.getElementById('edit-' + id);
+      if(e) e.style.display = 'none';
+      if(v) v.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
